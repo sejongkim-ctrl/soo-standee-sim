@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이정재 등신대 상호명 미리보기</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Pretendard", "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #fff;
+    color: #333;
+    padding: 16px 14px 6px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  h1 {
+    font-size: 18px;
+    color: #5A1A1C;
+    text-align: center;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .card {
+    background: #FAF7F2;
+    border: 1px solid #EDE5D8;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .card:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 8px; }
+  input[type="text"] {
+    width: 100%;
+    font-size: 17px;
+    padding: 12px 14px;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    background: #fff;
+  }
+  input[type="text"]:focus { border-color: #5A1A1C; }
+  .hint { font-size: 12px; color: #999; margin-top: 8px; line-height: 1.6; }
+  .hint b { color: #5A1A1C; font-weight: 600; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chips button {
+    font-size: 12px;
+    padding: 6px 10px;
+    border: 1px solid #e0d6c8;
+    background: #fff;
+    color: #7a6a52;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .chips button:active { background: #f0e8dc; }
+
+  /* 판넬 미리보기 — 실제 등신대 원형 판넬 재현 */
+  .board-label { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 10px; }
+  .board-outer { display: flex; justify-content: center; }
+  .board {
+    width: min(72vw, 300px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: #571C1E;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    container-type: inline-size;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(87,28,30,0.25);
+  }
+  .board .title {
+    font-family: "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    font-weight: 800;
+    color: #FFF8ED;
+    font-size: 13.5cqi;
+    line-height: 1.22;
+    text-align: center;
+    letter-spacing: 0.01em;
+  }
+  .board .divider {
+    width: 58cqi;
+    height: 0.5cqi;
+    min-height: 1px;
+    background: #C9A063;
+    margin: 4.5cqi 0;
+  }
+  .board .name { display: flex; flex-direction: column; align-items: center; gap: 0.8cqi; min-height: 16cqi; justify-content: center; }
+  .board .line {
+    font-family: "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    font-weight: 800;
+    color: #EFD9AC;
+    letter-spacing: 0.02em;
+    line-height: 1.18;
+    white-space: nowrap;
+    text-align: center;
+  }
+  /* 실제 비율 유지: 96pt vs 76pt = 1 : 0.79 */
+  .board .line.big   { font-size: 8.6cqi; }
+  .board .line.small { font-size: 6.8cqi; }
+  .board .placeholder { color: rgba(239,217,172,0.45); font-size: 4.6cqi; font-weight: 500; }
+  .board-note { font-size: 11px; color: #aaa; margin-top: 10px; text-align: center; line-height: 1.5; }
+
+  /* 상태 배지 */
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; }
+  .badge {
+    font-size: 12.5px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #EDE5D8;
+    color: #555;
+    font-weight: 600;
+  }
+  .badge .v { color: #5A1A1C; }
+
+  /* 메시지 */
+  .msgs { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { font-size: 12.5px; padding: 8px 11px; border-radius: 8px; line-height: 1.5; }
+  .msg.error { background: #FBEAEA; color: #A33; }
+  .msg.warn  { background: #FFF6E0; color: #8a6d1a; }
+  .msg.ok    { background: #EAF5EC; color: #2e7d43; }
+
+  /* 회신 문구 */
+  .answer {
+    margin-top: 10px;
+    background: #5A1A1C;
+    color: #fff;
+    border-radius: 10px;
+    padding: 12px;
+    display: none;
+    text-align: center;
+  }
+  .answer.show { display: block; }
+  .answer .a-label { font-size: 12px; opacity: 0.85; margin-bottom: 6px; }
+  .answer .a-text { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; word-break: keep-all; }
+  .answer button {
+    margin-top: 10px;
+    font-size: 12.5px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* 규칙 요약 */
+  .rules-title { font-size: 13.5px; font-weight: 600; color: #5A1A1C; margin-bottom: 6px; }
+  .rules { font-size: 12.5px; color: #555; line-height: 1.6; }
+  .rules table { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 12.5px; background: #fff; }
+  .rules th, .rules td { border: 1px solid #e5ddd0; padding: 5px 6px; text-align: center; }
+  .rules th { background: #F4EDE2; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>이정재 등신대 상호명 미리보기</h1>
+  <p class="subtitle">한의원 상호를 입력하면 등신대에 인쇄될<br>글씨 크기와 줄바꿈을 미리 확인할 수 있습니다.</p>
+
+  <div class="card">
+    <label for="nameInput">한의원 상호 입력</label>
+    <input type="text" id="nameInput" placeholder="예) 메디스트림한의원" autocomplete="off">
+    <p class="hint">공백 포함 <b>최대 <span id="maxCharsHint">18</span>자</b> · 줄 나눌 위치를 직접 정하려면 <b>/</b> 를 넣어 주세요 (슬래시는 인쇄되지 않습니다)</p>
+    <div class="chips">
+      <button data-v="메디한의원">5자 예시</button>
+      <button data-v="메디선릉한의원">7자 예시</button>
+      <button data-v="메디선릉지점한의원">9자 예시</button>
+      <button data-v="메디스트림선릉역점한의원">12자 예시</button>
+      <button data-v="서울특별시메디스트림/선릉역지점한의원">18자·슬래시 예시</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="board-label">인쇄 미리보기</div>
+    <div class="board-outer">
+      <div class="board" id="board">
+        <div class="title">이정재<br>공진단</div>
+        <div class="divider"></div>
+        <div class="name" id="nameArea"><span class="placeholder">상호를 입력해 주세요</span></div>
+      </div>
+    </div>
+    <p class="board-note">※ 글씨 크기 비율·줄바꿈 확인용으로, 실물과 차이가 있을 수 있습니다.</p>
+    <div class="badges" id="badges"></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="answer" id="answer">
+      <div class="a-label">이대로 아래 설문지에 입력해 주세요</div>
+      <div class="a-text" id="answerText"></div>
+      <button id="copyBtn">답변 복사하기</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="rules-title">제작 규칙</div>
+    <div class="rules">
+      <table id="rulesTable"></table>
+      <div id="rulesNote"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const input = document.getElementById('nameInput');
+  const nameArea = document.getElementById('nameArea');
+  const badges = document.getElementById('badges');
+  const msgs = document.getElementById('msgs');
+  const answer = document.getElementById('answer');
+  const answerText = document.getElementById('answerText');
+  const copyBtn = document.getElementById('copyBtn');
+
+  // ── 제작 규칙(단일 출처) ── 이 상수만 바꾸면 미리보기·규칙표·안내문이 모두 자동으로 따라옵니다.
+  const MAX_TOTAL = 18;          // 상호 최대 글자수(공백 포함, 슬래시 제외)
+  const SIZE_BREAK = 9;          // 이 글자수 이하 = 큰 글씨(96pt), 10자↑ = 작은 글씨(76pt)
+  const BREAK_AT = 9;            // 이 글자수 이상이면 줄바꿈 시도 (8자 이하 = 한 줄)
+  const BIG_PT = 96;             // 큰 글씨 pt
+  const SMALL_PT = 76;           // 작은 글씨 pt
+  const BIG_MAX_PER_LINE = 8;    // 큰 글씨(96pt) 박스 한 줄 수용 글자수
+  const SMALL_MAX_PER_LINE = 10; // 작은 글씨(76pt) 박스 한 줄 수용 글자수
+  const SUFFIXES = ['한의원', '지점'];  // 공백 없이 붙은 경우, 상호 끝의 이 접미어 앞에서 자동 줄바꿈
+
+  function charLen(s) { return [...s].length; }
+
+  // 규칙표·안내문·입력 힌트를 위 상수에서 자동 생성
+  function buildRules() {
+    var bigTwo = (BREAK_AT === SIZE_BREAK) ? (BREAK_AT + '자') : (BREAK_AT + '~' + SIZE_BREAK + '자');
+    const rows = [
+      [(BREAK_AT - 1) + '자 이하', '큰 글씨 (' + BIG_PT + 'pt)', '한 줄', BIG_MAX_PER_LINE + '자'],
+      [bigTwo, '큰 글씨 (' + BIG_PT + 'pt)', '두 줄', BIG_MAX_PER_LINE + '자'],
+      [(SIZE_BREAK + 1) + '~' + MAX_TOTAL + '자', '작은 글씨 (' + SMALL_PT + 'pt)', '두 줄', SMALL_MAX_PER_LINE + '자']
+    ];
+    let html = '<tr><th>글자 수 (공백 포함)</th><th>글씨 크기</th><th>줄바꿈</th><th>한 줄 최대</th></tr>';
+    rows.forEach(function (r) {
+      html += '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+    });
+    document.getElementById('rulesTable').innerHTML = html;
+
+    const q = SUFFIXES.map(function (s) { return "'" + s + "'"; });
+    document.getElementById('rulesNote').innerHTML =
+      '· 크기(' + SIZE_BREAK + '자↓ ' + BIG_PT + 'pt / ' + (SIZE_BREAK + 1) + '자↑ ' + SMALL_PT + 'pt)와 줄바꿈은 글자 수에 따라 자동입니다.<br>' +
+      '· ' + (SIZE_BREAK + 1) + '자 이상이고 지점명이 <b>공백</b>으로 붙으면 그 공백에서 나뉩니다. (예: 본스필한의원 사천진주 → 본스필한의원 / 사천진주)<br>' +
+      '· 그 외 ' + BREAK_AT + '자 이상은 상호 끝의 <b>' + q.join('·') + '</b> 앞에서 나뉩니다.<br>' +
+      '· 공백도 없고 ' + q.join('·') + '으로 끝나지도 않으면 자동으로 안 나뉘니, 원하는 자리에 <b>/</b> 를 넣어 주세요. (인쇄되지 않습니다)';
+
+    const mh = document.getElementById('maxCharsHint');
+    if (mh) mh.textContent = MAX_TOTAL;
+  }
+
+  function simulate(raw) {
+    const value = raw.trim();
+    const errors = [];
+    const warns = [];
+
+    if (!value) return null;
+
+    const slashCount = (value.match(/\//g) || []).length;
+    if (slashCount > 1) {
+      errors.push('줄바꿈은 두 줄까지만 가능합니다. 슬래시( / )는 한 개만 넣어 주세요.');
+    }
+
+    // 생성기(make_pdf.jsx)와 동일: 슬래시만 제거, 공백은 유지. 글자수는 공백 포함.
+    const name = value.replace(/\//g, '');
+    const total = charLen(name);
+
+    if (total > MAX_TOTAL) {
+      errors.push('상호는 공백 포함 최대 ' + MAX_TOTAL + '자까지 가능합니다. (현재 ' + total + '자)');
+    }
+    if (total === 0) return null;
+
+    const isBig = total <= SIZE_BREAK;          // 9자 이하 = 96pt
+    const fontPt = isBig ? BIG_PT : SMALL_PT;
+    const boxMax = isBig ? BIG_MAX_PER_LINE : SMALL_MAX_PER_LINE;
+
+    let lines;
+    const usedSlash = slashCount >= 1;
+
+    if (usedSlash) {
+      // ① 슬래시 최우선(수동 줄바꿈)
+      lines = value.split('/').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+    } else if (!isBig && name.indexOf(' ') >= 0) {
+      // ② 10자 이상 + 지점명(공백) → 첫 공백에서
+      const sp = name.indexOf(' ');
+      lines = [name.slice(0, sp), name.slice(sp + 1)];
+    } else if (total >= BREAK_AT) {
+      // ③ 9자 이상 → 끝의 접미어('한의원'→'지점') 앞에서
+      let broke = false;
+      for (const suf of SUFFIXES) {
+        const idx = name.lastIndexOf(suf);
+        if (idx > 0 && idx + suf.length === name.length) {
+          lines = [name.slice(0, idx), name.slice(idx)];
+          broke = true;
+          break;
+        }
+      }
+      if (!broke) {
+        lines = [name];
+        warns.push(BREAK_AT + '자 이상인데 지점명(공백)도 없고 ' +
+          SUFFIXES.map(function (s) { return "'" + s + "'"; }).join('·') +
+          '으로 끝나지도 않아 자동 줄바꿈을 못 합니다. 두 줄로 나누려면 원하는 위치에 슬래시( / )를 넣어 주세요.');
+      }
+    } else {
+      lines = [name];   // ④ 8자 이하 → 한 줄
+    }
+
+    lines.forEach(function (line, i) {
+      const l = charLen(line.replace(/\s/g, ''));  // 공백 제외(실제 폭 기준)
+      if (l > boxMax) {
+        warns.push((i + 1) + '번째 줄이 ' + l + '자로, ' + fontPt + 'pt 박스(약 ' + boxMax +
+          '자)를 넘칠 수 있습니다. 슬래시( / ) 위치를 조정해 보세요.');
+      }
+    });
+
+    return { lines: lines, total: total, fontPt: fontPt, isBig: isBig, errors: errors, warns: warns, usedSlash: usedSlash };
+  }
+
+  function render() {
+    const r = simulate(input.value);
+    nameArea.innerHTML = '';
+    badges.innerHTML = '';
+    msgs.innerHTML = '';
+    answer.classList.remove('show');
+
+    if (!r) {
+      nameArea.innerHTML = '<span class="placeholder">상호를 입력해 주세요</span>';
+      return;
+    }
+
+    r.lines.forEach(function (line) {
+      const div = document.createElement('div');
+      div.className = 'line ' + (r.isBig ? 'big' : 'small');
+      div.textContent = line;
+      nameArea.appendChild(div);
+    });
+
+    const badgeData = [
+      ['글자 수', r.total + '자 / 18자'],
+      ['글씨 크기', (r.isBig ? '큰 글씨 ' : '작은 글씨 ') + r.fontPt + 'pt'],
+      ['줄 수', r.lines.length + '줄' + (r.usedSlash ? ' (직접 지정)' : ' (자동)')]
+    ];
+    badgeData.forEach(function (b) {
+      const el = document.createElement('span');
+      el.className = 'badge';
+      el.innerHTML = b[0] + ' <span class="v">' + b[1] + '</span>';
+      badges.appendChild(el);
+    });
+
+    r.errors.forEach(function (m) { addMsg('error', m); });
+    r.warns.forEach(function (m) { addMsg('warn', m); });
+
+    if (r.errors.length === 0 && r.warns.length === 0) {
+      addMsg('ok', '제작 가능한 상호입니다. 아래 답변을 설문지에 그대로 입력해 주세요.');
+      answerText.textContent = r.lines.join(' / ');
+      answer.classList.add('show');
+    }
+  }
+
+  function addMsg(type, text) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + type;
+    el.textContent = text;
+    msgs.appendChild(el);
+  }
+
+  copyBtn.addEventListener('click', function () {
+    const t = answerText.textContent;
+    function done() {
+      copyBtn.textContent = '복사 완료!';
+      setTimeout(function () { copyBtn.textContent = '답변 복사하기'; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = t;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    }
+  });
+
+  document.querySelectorAll('.chips button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      input.value = btn.getAttribute('data-v');
+      render();
+      input.focus();
+    });
+  });
+
+  input.addEventListener('input', render);
+
+  buildRules();  // 규칙표·안내문·힌트를 상수에서 자동 생성
+})();
+</script>
+</body>
+</html>
